@@ -1,0 +1,123 @@
+--// Services
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local player = Players.LocalPlayer
+
+--// Config
+local DISCORD = "https://discord.gg/trgH2Z5Vu2"
+
+--// Detect Platform
+local IS_MOBILE = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
+
+--// ScreenGui
+local gui = Instance.new("ScreenGui")
+gui.Name = "ZuryenUI"
+gui.ResetOnSpawn = false
+gui.Parent = player:WaitForChild("PlayerGui")
+
+--// Main Frame
+local main = Instance.new("Frame")
+main.AnchorPoint = Vector2.new(0.5, 0.5)
+main.Position = IS_MOBILE
+	and UDim2.new(0.5, 0, 0.45, 0)
+	or  UDim2.new(0.5, 0, 0.5, 0)
+
+main.Size = IS_MOBILE
+	and UDim2.new(0, 320, 0, 300)
+	or  UDim2.new(0, 420, 0, 280)
+
+main.BackgroundColor3 = Color3.fromRGB(20, 20, 25)
+main.BorderSizePixel = 0
+main.Parent = gui
+
+Instance.new("UICorner", main).CornerRadius = UDim.new(0, 16)
+
+--// Title
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, 0, 0, 40)
+title.Position = UDim2.new(0, 0, 0, 10)
+title.BackgroundTransparency = 1
+title.Text = "zuryen script"
+title.Font = Enum.Font.GothamBlack
+title.TextSize = 22
+title.TextColor3 = Color3.fromRGB(255,255,255)
+title.Parent = main
+
+--// Fake Key Box (visual only)
+local box = Instance.new("TextBox")
+box.Size = UDim2.new(1, -40, 0, 40)
+box.Position = UDim2.new(0, 20, 0, 70)
+box.BackgroundColor3 = Color3.fromRGB(30,30,35)
+box.PlaceholderText = "Enter key"
+box.Text = ""
+box.ClearTextOnFocus = false
+box.Font = Enum.Font.Gotham
+box.TextSize = 15
+box.TextColor3 = Color3.fromRGB(255,255,255)
+box.Parent = main
+Instance.new("UICorner", box).CornerRadius = UDim.new(0, 10)
+
+--// KEY Button (ALWAYS KICKS)
+local keyBtn = Instance.new("TextButton")
+keyBtn.Size = UDim2.new(1, -40, 0, 42)
+keyBtn.Position = UDim2.new(0, 20, 0, 125)
+keyBtn.BackgroundColor3 = Color3.fromRGB(100,140,255)
+keyBtn.Text = "KEY"
+keyBtn.Font = Enum.Font.GothamBold
+keyBtn.TextSize = 16
+keyBtn.TextColor3 = Color3.fromRGB(255,255,255)
+keyBtn.Parent = main
+Instance.new("UICorner", keyBtn).CornerRadius = UDim.new(0, 10)
+
+--// GET KEY Button (UNCHANGED)
+local getKeyBtn = Instance.new("TextButton")
+getKeyBtn.Size = UDim2.new(1, -40, 0, 36)
+getKeyBtn.Position = UDim2.new(0, 20, 0, 185)
+getKeyBtn.BackgroundColor3 = Color3.fromRGB(88,101,242)
+getKeyBtn.Text = "GET KEY"
+getKeyBtn.Font = Enum.Font.Gotham
+getKeyBtn.TextSize = 14
+getKeyBtn.TextColor3 = Color3.fromRGB(255,255,255)
+getKeyBtn.Parent = main
+Instance.new("UICorner", getKeyBtn).CornerRadius = UDim.new(0, 10)
+
+--// Logic
+keyBtn.MouseButton1Click:Connect(function()
+	player:Kick("Follow TikTok account and repost Zuryen video")
+end)
+
+getKeyBtn.MouseButton1Click:Connect(function()
+	if setclipboard then
+		setclipboard(DISCORD)
+	end
+end)
+
+--// Drag (PC + Mobile)
+local dragging, dragStart, startPos
+
+main.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1
+	or input.UserInputType == Enum.UserInputType.Touch then
+		dragging = true
+		dragStart = input.Position
+		startPos = main.Position
+		input.Changed:Connect(function()
+			if input.UserInputState == Enum.UserInputState.End then
+				dragging = false
+			end
+		end)
+	end
+end)
+
+main.InputChanged:Connect(function(input)
+	if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement
+	or input.UserInputType == Enum.UserInputType.Touch) then
+		local delta = input.Position - dragStart
+		main.Position = UDim2.new(
+			startPos.X.Scale,
+			startPos.X.Offset + delta.X,
+			startPos.Y.Scale,
+			startPos.Y.Offset + delta.Y
+		)
+	end
+end)
